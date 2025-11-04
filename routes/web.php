@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Route;
 //middleware
 use App\Http\Middleware\isUser;
 use App\Http\Middleware\isAdmin;
-use GuzzleHttp\Promise\Is;
+use Illuminate\Support\Facades\Auth;
 
 Route::get('/', function () {
     return view('welcome');
@@ -22,8 +22,14 @@ Route::middleware(['auth', IsUser::class])->group(function () {
 
 //admin dashboard
 Route::prefix('admin')->middleware(['auth', isAdmin::class])->group(function () {
+    //admin.logout
+    Route::get('/logout', function () {
+        Auth::logout();
+        return redirect('/')->with('message', 'Logged out successfully');
+    })->name('admin.logout');
+
     Route::get('/dashboard', function () {
-        return view('admin.dashboard');
+        return view('admin.index');
     })->name('admin.dashboard');
 });
 Route::middleware('auth')->group(function () {
